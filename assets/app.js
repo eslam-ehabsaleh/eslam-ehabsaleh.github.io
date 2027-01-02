@@ -19,7 +19,7 @@ function count(){const n=$$('#stats span'),lines=$$('#stats .tl'),heads=$$('#sta
 new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){count();o.disconnect()}},{threshold:.4}).observe($('#stats'));
 
 const newest=PT.published.slice().reverse();
-$('#cards').innerHTML=newest.map((p,n)=>`<article class="card project rv"><img src="${p.image}" alt="${p.title} dashboard preview"><small class="a">Project ${newest.length-n}${n?'':' <span class="latest">Latest</span>'}</small><h3>${p.title}</h3><p class="mut">${p.subtitle}</p><p class="sum">${p.summary||''}</p><ul class="hl">${(p.highlights||[]).map(([i,v,l])=>`<li>${icon(i)}<b>${v}</b><small>${l}</small></li>`).join('')}</ul><div class="tags">${p.tools.map(t=>`<span>${t}</span>`).join('')}</div><a class="btn f" href="#dashboards">View dashboard</a><a class="btn" href="#project-${p.id}">Read the case study</a>${p.repo?`<a class="btn" href="${p.repo}" target="_blank" rel="noopener">${icon('branch')} GitHub</a>`:''}</article>`).join('');
+$('#cards').innerHTML=newest.map((p,n)=>`<article class="card project rv"><img src="${p.image}" alt="${p.title} dashboard preview"><small class="a">Project ${newest.length-n}${n?'':' <span class="latest">Latest</span>'}</small><h3>${p.title}</h3><p class="mut">${p.subtitle}</p><p class="sum">${p.summary||''}</p><ul class="hl">${(p.highlights||[]).map(([i,v,l])=>`<li>${icon(i)}<b>${v}</b><small>${l}</small></li>`).join('')}</ul><div class="tags">${p.tools.map(t=>`<span>${t}</span>`).join('')}</div><a class="btn f" href="#dashboards">View dashboard</a><a class="btn" href="#project-${p.id}">Read the case study</a>${p.repo?`<a class="btn" href="${p.repo}" target="_blank" rel="noopener">${icon('branch')} GitHub</a>`:''}<button type="button" class="btn share" data-id="${p.id}">${icon('send')} Share</button></article>`).join('');
 
 const phone=matchMedia('(max-width:700px)').matches;
 $('#dashlist').innerHTML=newest.filter(p=>p.dashboard).map(p=>`<div class="card"><h3>${p.subtitle}</h3><a class="btn" style="margin:6px 0 14px" href="#project-${p.id}">Read the case study →</a><div class="frame tall" data-src="${p.dashboard}"><button class="btn fs" type="button">${phone?'Open dashboard':'Full screen'}</button></div><p class="hint">For the best experience, view this dashboard on a laptop or tablet.</p><p class="mut">${p.note||"Built with the help of an AI tool."}</p></div>`).join('');
@@ -75,3 +75,11 @@ document.addEventListener('click',e=>{
   if(m&&!('native' in m.dataset)&&dlg.showModal){e.preventDefault();dlg.showModal();return}
   if(e.target===dlg||e.target.closest('#maildlg a'))dlg.close();
 });
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.share');if(!b)return;
+  const url=SITE.url+'#project-'+b.dataset.id,label=b.innerHTML,say=t=>{b.textContent=t;setTimeout(()=>b.innerHTML=label,2500)};
+  const copy=()=>Promise.resolve().then(()=>navigator.clipboard.writeText(url)).then(()=>say('Link copied'),()=>prompt('Copy this link',url));
+  if(navigator.share)navigator.share({title:'Eslam Ehab | Project',url}).catch(x=>{if(x.name!=='AbortError')copy()});else copy();
+});
+if(SITE.goat){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=`https://${SITE.goat}.goatcounter.com/count`;document.body.append(s)}

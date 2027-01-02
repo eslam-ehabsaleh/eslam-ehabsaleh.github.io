@@ -25,7 +25,10 @@ window.PROJECTS = [{
   image: "assets/dashboard.jpg",
   dashboard: "dashboards/global-electronics/index.html"
 }];
-window.SITE = {};
+window.SITE = {
+  url: 'https://eslam-ehabsaleh.github.io/',
+  goat: 'eslamehab' // GoatCounter site code (the "xxx" in xxx.goatcounter.com). Empty = no visitor counter.
+};
 
 // Completed course tracks, shown under Skills. Add new ones here.
 window.SITE.tracks=['SQL Fundamentals','Excel Fundamentals','Data Analysis with Excel Power Tools'].map(name=>({name,provider:'DataCamp'}));
