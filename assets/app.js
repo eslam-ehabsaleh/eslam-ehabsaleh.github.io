@@ -19,15 +19,14 @@ function count(){const n=$$('#stats span'),lines=$$('#stats .tl'),heads=$$('#sta
 new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)){count();o.disconnect()}},{threshold:.4}).observe($('#stats'));
 
 const newest=PT.published.slice().reverse();
-$('#cards').innerHTML=newest.map((p,n)=>`<article class="card project rv"><img src="${p.image}" alt="${p.title} dashboard preview"><small class="a">Project ${newest.length-n}${n?'':' <span class="latest">Latest</span>'}</small><h3>${p.title}</h3><p class="mut">${p.subtitle}</p><div class="tags">${p.tools.map(t=>`<span>${t}</span>`).join('')}</div><a class="btn f" href="#dashboards">View dashboard</a><a class="btn" href="#project-${p.id}">Read the case study</a></article>`).join('')+'<article class="card soon">Next project<br>Coming soon</article>';
+$('#cards').innerHTML=newest.map((p,n)=>`<article class="card project rv"><img src="${p.image}" alt="${p.title} dashboard preview"><small class="a">Project ${newest.length-n}${n?'':' <span class="latest">Latest</span>'}</small><h3>${p.title}</h3><p class="mut">${p.subtitle}</p><p class="sum">${p.summary||''}</p><ul class="hl">${(p.highlights||[]).map(([i,v,l])=>`<li>${icon(i)}<b>${v}</b><small>${l}</small></li>`).join('')}</ul><div class="tags">${p.tools.map(t=>`<span>${t}</span>`).join('')}</div><a class="btn f" href="#dashboards">View dashboard</a><a class="btn" href="#project-${p.id}">Read the case study</a>${p.repo?`<a class="btn" href="${p.repo}" target="_blank" rel="noopener">${icon('branch')} GitHub</a>`:''}</article>`).join('');
 
-$('#dashlist').innerHTML=newest.filter(p=>p.dashboard).map(p=>`<div class="card"><h3>${p.subtitle}</h3><a class="btn" style="margin:6px 0 14px" href="#project-${p.id}">Read the case study →</a><div class="frame tall" data-src="${p.dashboard}"><button class="btn fs" type="button">Full screen</button></div><p class="mut">${p.note||"Built with the help of an AI tool."}</p></div>`).join('');
+const phone=matchMedia('(max-width:700px)').matches;
+$('#dashlist').innerHTML=newest.filter(p=>p.dashboard).map(p=>`<div class="card"><h3>${p.subtitle}</h3><a class="btn" style="margin:6px 0 14px" href="#project-${p.id}">Read the case study →</a><div class="frame tall" data-src="${p.dashboard}"><button class="btn fs" type="button">${phone?'Open dashboard':'Full screen'}</button></div><p class="hint">For the best experience, view this dashboard on a laptop or tablet.</p><p class="mut">${p.note||"Built with the help of an AI tool."}</p></div>`).join('');
 const skill=(i,n,d,c)=>`<div class="skill rv" style="--c:${c}">${icon(i)}<b>${n}</b><small>${d}</small></div>`;
-$('#skillbox').innerHTML=`<h3>Excel &amp; Data Analysis</h3><div class="skills">${skill('sheet','Microsoft Excel','PivotTables, charts, analysis','#5cc98a')}${skill('query','Power Query','Preparation inside Excel','#4fd1c5')}${skill('pivot','Power Pivot','Data modelling inside Excel','#d4af5f')}${skill('dax','DAX','Measures and calculated columns','#e2946b')}</div><h3 style="margin-top:30px">Database &amp; Querying</h3><div class="skills">${skill('db','SQL','Querying databases','#7fb2e8')}</div>`;
+$('#skillbox').innerHTML=`<h3>Excel &amp; Data Analysis</h3><div class="skills">${skill('sheet','Microsoft Excel','PivotTables, charts, analysis','#5cc98a')}${skill('sheet','Google Sheets','Spreadsheets and data analysis','#8bd17c')}${skill('query','Power Query','Preparation inside Excel','#4fd1c5')}${skill('pivot','Power Pivot','Data modelling inside Excel','#d4af5f')}${skill('dax','DAX','Measures and calculated columns','#e2946b')}</div><h3 style="margin-top:30px">Database &amp; Querying</h3><div class="skills">${skill('db','SQL','Querying databases','#7fb2e8')}${skill('db','PostgreSQL','Relational database','#7fb2e8')}</div>`;
 if(SITE.tracks&&SITE.tracks.length)$('#skillbox').insertAdjacentHTML('beforeend',`<h3 style="margin-top:30px">Courses &amp; Tracks</h3><div class="skills">${SITE.tracks.map(t=>skill('sheet',t.name,t.provider+' · Completed track','#d4af5f')).join('')}</div>`);
 
-const cv=SITE.cv;
-$('#cvbox').innerHTML=cv.file?`<a class="btn f" href="${cv.file}" download>Download CV</a><a class="btn" href="${cv.file}" target="_blank" rel="noopener">View CV</a><p class="mut" style="margin-top:16px">Last updated: ${cv.updated}</p>`:`<button class="btn f" disabled>Download CV</button><button class="btn" disabled>View CV</button><p class="mut" style="margin-top:16px">The PDF will be added soon.</p>`;
 
 /* reveal and chart animations run once */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
@@ -35,15 +34,15 @@ const frames=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)re
 function watch(root){$$('.m',root).forEach(e=>counter.observe(e));$$('.rv,.anim,section h2',root).forEach(e=>io.observe(e));$$('.frame',root).forEach(d=>{if(!$('iframe',d))frames.observe(d)})}
 document.addEventListener('click',e=>{
   const fs=e.target.closest('.fs');
-  if(fs){const d=fs.parentElement,on=d.classList.toggle('full');fs.textContent=on?'Close':'Full screen';document.body.style.overflow=on?'hidden':'';if(on)d.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();return}
+  if(fs){const d=fs.parentElement;if(phone){window.open(d.dataset.src,'_blank','noopener');return}const on=d.classList.toggle('full');fs.textContent=on?'Close':'Full screen';document.body.style.overflow=on?'hidden':'';if(on)d.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();return}
   const j=e.target.closest('[data-go]');if(j)$('#sec-'+j.dataset.go).scrollIntoView({behavior:still?'auto':'smooth'});
-  const c=e.target.closest('#copy');if(c)navigator.clipboard?.writeText('eng.eslamesaleh@gmail.com').then(()=>c.textContent='Copied').catch(()=>c.textContent='Select the address above')});
+  const c=e.target.closest('.copy');if(c){const done=t=>{c.textContent=t;setTimeout(()=>c.textContent='Copy',2000)};Promise.resolve().then(()=>navigator.clipboard.writeText(c.dataset.copy)).then(()=>done('Copied'),()=>done('Select the text above'))}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$$('.frame.full').forEach(d=>{d.classList.remove('full');$('.fs',d).textContent='Full screen';document.body.style.overflow=''})});
 
 let shown=null;
 function render(id){if(shown===id)return;shown=id;const p=PROJECTS.find(x=>x.id===id),s=CASES[id];
   $('#case').innerHTML=`<a class="btn" href="#projects">← Back to projects</a><h1>${p.title}</h1><p class="mut">${p.subtitle}</p><nav class="toc" aria-label="Sections">${s.map(x=>`<button type="button" data-go="${x[0]}">${x[1]}</button>`).join('')}</nav>`+s.map(x=>`<div class="part" id="sec-${x[0]}"><h2>${x[1]}</h2>${x[2]}</div>`).join('');watch($('#case'))}
-const secs=$$('main>section'),links=$$('header nav a'),head=$('header'),MAIN=['home','projects','skills','about','cv','contact'];
+const secs=$$('main>section'),links=$$('header nav a'),head=$('header'),MAIN=['home','projects','skills','about','contact'];
 let page=null;
 const headH=()=>document.documentElement.style.setProperty('--hh',head.offsetHeight+'px');
 function mark(id){links.forEach(a=>{if(a.getAttribute('href')!=='#'+id)return a.removeAttribute('aria-current');a.setAttribute('aria-current','page');const n=a.parentElement;n.scrollTo({left:a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2})})}
@@ -67,3 +66,12 @@ const top_=$('#totop'),showTop=()=>top_.classList.toggle('on',scrollY>500);
 addEventListener('scroll',showTop,{passive:true});showTop();
 top_.onclick=()=>scrollTo({top:0,behavior:still?'auto':'smooth'});
 
+
+for(const [id,ic] of Object.entries({projects:'folder',dashboards:'chart',skills:'code',about:'user',contact:'send'}))$('#'+id+' h2').insertAdjacentHTML('afterbegin',icon(ic));
+
+const dlg=$('#maildlg');
+document.addEventListener('click',e=>{
+  const m=e.target.closest('a[href^="mailto:"]');
+  if(m&&!('native' in m.dataset)&&dlg.showModal){e.preventDefault();dlg.showModal();return}
+  if(e.target===dlg||e.target.closest('#maildlg a'))dlg.close();
+});

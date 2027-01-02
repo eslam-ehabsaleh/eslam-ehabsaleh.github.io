@@ -25,8 +25,17 @@ window.PROJECTS = [{
   image: "assets/dashboard.jpg",
   dashboard: "dashboards/global-electronics/index.html"
 }];
-// Put the CV at assets/cv.pdf, then set file and updated (for example "January 2027").
-window.SITE = { cv: { file: null, updated: null } };
+window.SITE = {};
 
 // Completed course tracks, shown under Skills. Add new ones here.
 window.SITE.tracks=['SQL Fundamentals','Excel Fundamentals','Data Analysis with Excel Power Tools'].map(name=>({name,provider:'DataCamp'}));
+
+// Text and key figures shown on each project card.
+Object.assign(PROJECTS.find(p=>p.id==='global-electronics'),{
+summary:'Revenue fell 49% from 2019 to 2020. This project looks at where the drop happened and what could be done about it.',
+highlights:[['dollar','$55.76M','Revenue analyzed'],['cart','26,326','Orders'],['users','11,887','Customers']],
+repo:'https://github.com/eslam-ehabsaleh/Global-Electronics-Sales-Analysis'});
+Object.assign(PROJECTS.find(p=>p.id==='bank-churn'),{
+summary:'1 in 5 customers left the bank. This project compares churn across customer groups to see who is leaving.',
+highlights:[['users','10,000','Customers'],['percent','20.4%','Churn rate'],['pin','32.4%','Germany churn']],
+repo:'https://github.com/eslam-ehabsaleh/bank-customer-churn-analysis'});
